@@ -313,12 +313,12 @@ sudo systemctl status nginx         # Shows Nginx status
 25. DNS Configuration Update
 ```bash
 # Current DNS Resolution
-scideep.imd.ufrn.br -> 10.7.40.192 (VM IP)
-Previously: scideep.imd.ufrn.br -> 177.20.147.141 (Hungria IP)
+sciledger.imd.ufrn.br -> 10.7.40.192 (VM IP)
+Previously: sciledger.imd.ufrn.br -> 177.20.147.141 (Hungria IP)
 
 # Required Changes for External Access
 1. Update DNS record to point to Hungria:
-   scideep.imd.ufrn.br -> 177.20.147.141
+   sciledger.imd.ufrn.br -> 177.20.147.141
 
 2. Configure port forwarding on Hungria:
    177.20.147.141:9305 -> 10.7.40.192:9305
@@ -329,13 +329,13 @@ Previously: scideep.imd.ufrn.br -> 177.20.147.141 (Hungria IP)
 Request for Admin:
 
 1. DNS Update Needed:
-   - Domain: scideep.imd.ufrn.br
+   - Domain: sciledger.imd.ufrn.br
    - Current IP: 10.7.40.192
    - Required IP: 177.20.147.141
    - Purpose: Enable external access through Hungria
 
 2. Port Forwarding:
-   - External: scideep.imd.ufrn.br:9305 (177.20.147.141:9305)
+   - External: sciledger.imd.ufrn.br:9305 (177.20.147.141:9305)
    - Internal: 10.7.40.192:9305
    - Application: SciLedger web interface
 ```
@@ -351,7 +351,7 @@ sudo tee /etc/nginx/sites-available/sciledger << 'EOF'
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name scideep.imd.ufrn.br;
+    server_name sciledger.imd.ufrn.br;
 
     ssl_certificate /etc/nginx/certs/certificado.crt;
     ssl_certificate_key /etc/nginx/certs/server.key;
@@ -384,10 +384,10 @@ curl -k https://localhost
 curl -k https://10.7.40.192
 
 # Test from Windows (PowerShell)
-curl -k https://scideep.imd.ufrn.br
+curl -k https://sciledger.imd.ufrn.br
 
 # Browser access
-https://scideep.imd.ufrn.br
+https://sciledger.imd.ufrn.br
 ```
 
 29. SSL Troubleshooting
