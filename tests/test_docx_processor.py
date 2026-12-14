@@ -1,20 +1,23 @@
-import unittest
+from docx import Document
+import pytest
+
 from src.core.docx_processor import DocxProcessor
 
-class TestDocxProcessor(unittest.TestCase):
 
-    def setUp(self):
-        self.processor = DocxProcessor()
+def test_convert_docx_to_html(tmp_path):
+    path = tmp_path / 'paper.docx'
+    document = Document()
+    document.add_paragraph('A test paragraph.')
+    document.save(path)
 
-    def test_process_docx_valid(self):
-        # Assuming we have a valid .docx file for testing
-        result = self.processor.process_docx('test_file.docx')
-        self.assertIsInstance(result, str)  # Expecting HTML output
-        self.assertIn('<html>', result)  # Check if HTML tags are present
+    html = DocxProcessor().convert(path)
 
-    def test_process_docx_invalid(self):
-        with self.assertRaises(Exception):
-            self.processor.process_docx('invalid_file.docx')
+    assert '<p>A test paragraph.</p>' in html
 
-if __name__ == '__main__':
-    unittest.main()
+
+def test_convert_rejects_invalid_docx(tmp_path):
+    path = tmp_path / 'invalid.docx'
+    path.write_bytes(b'not a DOCX')
+
+    with pytest.raises(Exception):
+        DocxProcessor().convert(path)

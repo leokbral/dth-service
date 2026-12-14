@@ -147,7 +147,7 @@ dth-service/
 
 ## Configuration
 
-- **SciLedger URL:** http://localhost:5173
+- **SciLedger image upload URL:** set `SCILEDGER_URL` to the SciLedger origin used by this DTH instance (for example, `http://127.0.0.1:5173` for local development or `http://127.0.0.1:3000` on the production server). If unset, it uses `https://sciledger.imd.ufrn.br`. The URL must accept `POST /api/images/uploadraw` directly; redirects are rejected.
 - **DTH Service Port:** 8000
 
 ## Dependencies

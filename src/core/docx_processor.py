@@ -30,7 +30,7 @@ class DocxProcessor:
         self.ref_index = 1
         self.references_html = ""
         self.html_output = ""
-        self.sciledger_url = 'https://scideep.imd.ufrn.br' #'http://localhost:5173'
+        self.sciledger_url = os.environ.get('SCILEDGER_URL', 'https://sciledger.imd.ufrn.br').rstrip('/')
         # sciledger_url
         self.paper_id = "tc"
         self.image_map: Dict[int, str] = {}  # maps image_index to MongoDB _id
@@ -311,24 +311,12 @@ class DocxProcessor:
             image_data = image_part.blob
             content_type = image_part.content_type
 
-            # Create multipart form data with correct structure
-            files = {
-                'image': ('image.jpg', image_data, content_type)
-            }
-
-            # Add necessary headers
-            # headers = {
-            #     'Accept': 'application/json',
-            #     #'Origin': self.sciledger_url
-            #     'X-Requested-With': 'XMLHttpRequest',
-            #     'X-Internal-Request': 'true'
-            # }
-            
+            filename = os.path.basename(str(image_part.partname))
             headers = {
                 "Content-Type": "application/octet-stream",
-                "X-Filename": "image.jpg",
-                "X-Content-Type": "image/jpeg"
-}
+                "X-Filename": filename,
+                "X-Content-Type": content_type
+            }
 
             url = f"{self.sciledger_url}/api/images/uploadraw"
 
@@ -336,9 +324,10 @@ class DocxProcessor:
             try:
                 response = requests.post(
                     url, 
-                    # files=files,
                     data=image_data,
-                    headers=headers
+                    headers=headers,
+                    allow_redirects=False,
+                    timeout=15
                 )
                 
                 print('Response:', response)
@@ -346,6 +335,12 @@ class DocxProcessor:
                 print('Response content:', response.text)
                 
                 if response.status_code != 200:
+                    if response.is_redirect:
+                        raise Exception(
+                            f"Image upload was redirected from {url} to "
+                            f"{response.headers.get('location', 'an unknown URL')}; "
+                            "check SCILEDGER_URL"
+                        )
                     raise Exception(f"Failed to upload image: {response.text}")
                     
                 result = response.json()
